@@ -13,6 +13,13 @@ Built for the UMT *Introduction to AI* Complex Computing Problem (option B05: ga
 - Experiments with charts: pruning, tournament, and play against imperfect opponents
 - Pygame screen showing how the AI thought (time, positions checked, score)
 
+## Play it
+- **In your browser:** https://f2024376235-lab.github.io/ai-semester-project/ (a JavaScript copy of the same alpha-beta search, heuristic and difficulty levels, made for easy demonstration; the graded project is the Python code in `connect4/`)
+- **On your computer:** `python -m connect4.ui` opens the Pygame screen
+
+![Game screen at the start](docs/screenshots/pygame-start.png)
+![Game screen during a game](docs/screenshots/pygame-midgame.png)
+
 ## Course concepts and where they live
 | Course topic | Component | Evidence |
 |---|---|---|
