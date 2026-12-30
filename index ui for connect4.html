@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chaar Jeet: Connect Four vs an AI</title>
+<meta name="claude:search" content="Chaar Jeet is a playable Connect Four game against an AI that looks several moves ahead with alpha-beta search. Pick easy, medium or hard, drop discs by clicking columns, and see how many positions the AI checked. Styled like Pakistani truck art. Also known as Four in a Row.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#ffe9b0;--dot:#f3c969;--ink:#1b1240;--edge:#1b1240;--panel:#fff8e1;--board:#3a32b8;--you:#ffb81c;--ai:#14c4b2;--trim:#ff3d8b;--mute:#5c4f8e;--c:clamp(38px,10.6vw,66px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1247;--dot:#271d66;--ink:#fff3d6;--edge:#07031f;--panel:#261b63;--board:#3a32b8;--mute:#b3a8e6}}
+:root[data-theme="dark"]{--bg:#1a1247;--dot:#271d66;--ink:#fff3d6;--edge:#07031f;--panel:#261b63;--board:#3a32b8;--mute:#b3a8e6}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;color:var(--ink);background:radial-gradient(var(--dot) 2.5px,transparent 3px) 0 0/24px 24px,var(--bg);font:16px/1.45 "Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:18px 14px 28px;display:grid;gap:22px;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:auto 290px;align-items:start}header{grid-column:1/-1}}
+header h1{margin:0;font-size:clamp(34px,7vw,56px);line-height:1;font-weight:900;color:var(--you);-webkit-text-stroke:3px var(--edge);paint-order:stroke fill;text-shadow:4px 4px 0 var(--trim),7px 7px 0 var(--edge)}
+header h1 small{display:block;font-size:.34em;color:var(--ink);-webkit-text-stroke:0;text-shadow:none;margin-top:12px;font-weight:700}
+.frame{padding:12px;border-radius:24px;border:4px solid var(--edge);box-shadow:8px 8px 0 var(--edge);background:repeating-linear-gradient(45deg,var(--trim) 0 9px,var(--you) 9px 18px);width:max-content;max-width:100%;margin:26px auto 0}
+.board{position:relative;background:var(--board);border:4px solid var(--edge);border-radius:14px;padding:10px;display:grid;grid-template-columns:repeat(7,var(--c));gap:6px}
+.col{display:grid;gap:6px;border:0;background:none;padding:0;cursor:pointer;position:relative;font:inherit;width:var(--c)}
+.col:focus-visible{outline:4px solid var(--you);outline-offset:4px;border-radius:10px}
+.col:disabled{cursor:default}
+.cell{width:var(--c);height:var(--c);position:relative;z-index:2;pointer-events:none;background:radial-gradient(circle closest-side,transparent 0 90%,rgba(7,3,31,.7) 93%,var(--board) 97%)}
+.disc,.ghost{position:absolute;left:0;width:var(--c);height:var(--c);border-radius:50%;border:4px solid var(--edge);background:var(--you)}
+.disc::before,.ghost::before{content:"";position:absolute;left:18%;top:12%;width:34%;height:20%;border-radius:50%;background:rgba(255,255,255,.65);transform:rotate(-30deg)}
+.disc::after{content:"";position:absolute;inset:20%;border-radius:50%;border:3px dotted rgba(27,18,64,.45)}
+.p2{background:var(--ai)}
+.ghost{top:calc(var(--c)*-.9);opacity:0;transition:opacity .15s;pointer-events:none}
+.col:hover:not(:disabled) .ghost,.col:focus-visible .ghost{opacity:.85}
+.disc{z-index:1;--from:calc(var(--r)*-1*(var(--c) + 6px) - var(--c) - 28px);animation:drop var(--t) both}
+.disc.win{animation:drop var(--t) both,glow .7s var(--t) infinite alternate}
+@keyframes drop{0%{transform:translateY(var(--from)) rotate(-720deg);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+55%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0,.5,.5,1)}
+70%{transform:translateY(-15%) rotate(35deg);animation-timing-function:cubic-bezier(.5,0,1,.5)}
+82%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0,.5,.5,1)}
+91%{transform:translateY(-4%)}100%{transform:translateY(0)}}
+@keyframes glow{to{filter:brightness(1.3) saturate(1.3);transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.disc,.disc.win{animation:none}}
+aside{background:var(--panel);border:4px solid var(--edge);box-shadow:8px 8px 0 var(--edge);border-radius:22px;padding:16px;display:grid;gap:16px}
+#status{font-size:20px;font-weight:900;min-height:56px;margin:0}
+h2{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button.b{font:inherit;font-weight:900;padding:10px 6px;border-radius:14px;border:3px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+button.b:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+button.b[aria-pressed="true"]{background:var(--ai);color:#07251f}
+button.go{width:100%;background:var(--trim);color:#fff;font-size:18px}
+button.b:focus-visible{outline:4px solid var(--you);outline-offset:3px}
+dl{margin:0;display:grid;grid-template-columns:auto auto;gap:4px 12px;font-size:15px}dt{color:var(--mute)}dd{margin:0;font-weight:900;text-align:right}
+label{display:flex;gap:8px;align-items:center;font-size:15px}
+.tally{display:flex;gap:14px;font-weight:900;flex-wrap:wrap}
+.who{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid var(--edge);margin-right:5px;vertical-align:-2px}
+footer{grid-column:1/-1;font-size:14px;color:var(--mute)}footer a{color:var(--trim);font-weight:900}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Chaar Jeet<small>Connect Four against an AI that looks ahead</small></h1></header>
+<section aria-label="Game board"><div class="frame"><div class="board" id="board"></div></div></section>
+<aside>
+<p id="status" role="status" aria-live="polite">Your turn. Pick a column.</p>
+<div><h2>AI level</h2><div class="seg" id="levels"></div></div>
+<label><input type="checkbox" id="aifirst"> Let the AI start</label>
+<button class="b go" id="new">New game</button>
+<div><h2>How the AI thought</h2><dl><dt>Looked ahead</dt><dd id="s-d">–</dd><dt>Positions checked</dt><dd id="s-n">–</dd><dt>Thinking time</dt><dd id="s-t">–</dd><dt>Position score</dt><dd id="s-s">–</dd></dl></div>
+<div class="tally"><span><i class="who" style="background:var(--you)"></i>You <b id="w1">0</b></span><span><i class="who" style="background:var(--ai)"></i>AI <b id="w2">0</b></span><span>Draws <b id="w0">0</b></span></div>
+</aside>
+<footer>Browser version of my Python project: alpha-beta search, a window-based heuristic and centre-first move ordering. Keys 1 to 7 also drop a disc. <a href="https://github.com/novabyte182-ops/Ai-game-connect-4-for-semester-project">Source code on GitHub</a></footer>
+</main>
+<script>
+const R=6,C=7,WIN=1e4,ORDER=[3,2,4,1,5,0,6],DEPTH={easy:2,medium:4,hard:6};
+const WINDOWS=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const er=r+3*dr,ec=c+3*dc;if(er<R&&ec>=0&&ec<C)WINDOWS.push([0,1,2,3].map(i=>(r+i*dr)*C+c+i*dc))}
+const legal=b=>ORDER.filter(c=>b[c]===0);
+const dropIn=(b,c,p)=>{const n=b.slice();let r=R-1;while(n[r*C+c])r--;n[r*C+c]=p;return n};
+const winLine=b=>WINDOWS.find(w=>b[w[0]]&&b[w[0]]===b[w[1]]&&b[w[0]]===b[w[2]]&&b[w[0]]===b[w[3]])||null;
+function evaluate(b,me){let s=0;for(const w of WINDOWS){let m=0,t=0;for(const i of w){if(b[i]===me)m++;else if(b[i])t++}if(m&&t)continue;if(m===3)s+=5;else if(m===2)s+=2;else if(t===3)s-=6;else if(t===2)s-=2}
+for(let r=0;r<R;r++){const v=b[r*C+3];if(v===me)s+=3;else if(v)s-=3}return s}
+let nodes=0;
+function search(b,d,a,be,max,me){nodes++;const wl=winLine(b);if(wl)return(b[wl[0]]===me?WIN:-WIN)+(b[wl[0]]===me?d:-d);const mv=legal(b);if(!mv.length)return 0;if(d===0)return evaluate(b,me);
+const p=max?me:3-me;let v=max?-Infinity:Infinity;for(const c of mv){const x=search(dropIn(b,c,p),d-1,a,be,!max,me);if(max){v=Math.max(v,x);a=Math.max(a,v)}else{v=Math.min(v,x);be=Math.min(be,v)}if(a>=be)break}return v}
+function bestMove(b,depth,me){nodes=0;let a=-Infinity,best=null,bs=-Infinity;for(const c of legal(b)){const s=search(dropIn(b,c,me),depth-1,a,Infinity,false,me);if(s>bs){bs=s;best=c}a=Math.max(a,bs)}return{col:best,score:bs,nodes}}
+if(typeof module!=="undefined")module.exports={bestMove,dropIn,evaluate,legal};
+if(typeof document!=="undefined"){
+let board,level="medium",busy,over,tally={0:0,1:0,2:0};
+const $=id=>document.getElementById(id),el=$("board"),say=t=>$("status").textContent=t;
+for(const l of Object.keys(DEPTH)){const x=document.createElement("button");x.className="b";x.textContent=l[0].toUpperCase()+l.slice(1)+" ("+DEPTH[l]+")";x.dataset.l=l;x.setAttribute("aria-pressed",l===level);x.onclick=()=>{level=l;for(const y of $("levels").children)y.setAttribute("aria-pressed",y.dataset.l===l)};$("levels").append(x)}
+for(let c=0;c<C;c++){const k=document.createElement("button");k.className="col";k.setAttribute("aria-label","Column "+(c+1));k.innerHTML='<i class="ghost"></i>'+'<span class="cell"></span>'.repeat(R);k.onclick=()=>play(c);el.append(k)}
+const discs=[];
+function place(r,c,p){const d=document.createElement("i");d.className="disc p"+p;d.style.setProperty("--r",r);d.style.setProperty("--t",(.55+r*.07)+"s");d.style.top="calc("+r+"*(var(--c) + 6px))";el.children[c].append(d);discs[r*C+c]=d}
+function lock(on){for(const k of el.children)k.disabled=on}
+function reset(){board=Array(R*C).fill(0);over=false;busy=false;for(const k of el.children)k.querySelectorAll(".disc").forEach(x=>x.remove());discs.length=0;lock(false);
+for(const i of["s-d","s-n","s-t","s-s"])$(i).textContent="–";if($("aifirst").checked){say("The AI starts…");aiTurn()}else say("Your turn. Pick a column.")}
+function land(c,p){const b2=dropIn(board,c,p);let r=R-1;while(board[r*C+c])r--;board=b2;place(r,c,p);return finish(p)}
+function finish(p){const wl=winLine(board);if(wl){over=true;lock(true);tally[p]++;wl.forEach(i=>discs[i].classList.add("win"));say(p===1?"You win! Nicely done.":"The AI wins this one. Try again?")}
+else if(!legal(board).length){over=true;lock(true);tally[0]++;say("A draw. The board is full.")}
+for(const k of[0,1,2])$("w"+k).textContent=tally[k];return over}
+function play(c){if(busy||over||board[c])return;busy=true;if(land(c,1)){busy=false;return}say("The AI is thinking…");aiTurn()}
+function aiTurn(){busy=true;lock(true);setTimeout(()=>{const t0=performance.now(),m=bestMove(board,DEPTH[level],2),ms=performance.now()-t0;
+$("s-d").textContent=DEPTH[level]+" moves";$("s-n").textContent=m.nodes.toLocaleString();$("s-t").textContent=Math.round(ms)+" ms";$("s-s").textContent=(m.score>0?"+":"")+Math.round(m.score);
+const done=land(m.col,2);busy=false;if(!done){lock(false);say("Your turn. The AI played column "+(m.col+1)+".")}},60)}
+$("new").onclick=reset;addEventListener("keydown",e=>{if(/^[1-7]$/.test(e.key))play(+e.key-1)});reset()}
+</script>
+</body>
+</html>
