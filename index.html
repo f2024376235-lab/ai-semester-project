@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chaar Jeet: Connect Four vs an AI</title>
-<meta name="claude:search" content="Chaar Jeet is a playable Connect Four game against an AI that looks several moves ahead with alpha-beta search. Pick easy, medium or hard, drop discs by clicking columns, and see how many positions the AI checked. Styled like Pakistani truck art. Also known as Four in a Row.">
+<title>FourSight: Connect Four vs an AI</title>
+<meta name="claude:search" content="FourSight is a playable Connect Four game against an AI that looks several moves ahead with alpha-beta search. Pick easy, medium or hard, drop discs by clicking columns, and see how many positions the AI checked. Styled like Pakistani truck art. Also known as Four in a Row.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#ffe9b0;--dot:#f3c969;--ink:#1b1240;--edge:#1b1240;--panel:#fff8e1;--board:#3a32b8;--you:#ffb81c;--ai:#14c4b2;--trim:#ff3d8b;--mute:#5c4f8e;--c:clamp(38px,10.6vw,66px)}
@@ -64,7 +64,7 @@ footer{grid-column:1/-1;font-size:14px;color:var(--mute)}footer a{color:var(--tr
 </head>
 <body>
 <main>
-<header><h1>Chaar Jeet<small>Connect Four against an AI that looks ahead</small></h1></header>
+<header><h1>FourSight<small>Connect Four against an AI that looks ahead</small></h1></header>
 <section aria-label="Game board"><div class="frame"><div class="board" id="board"></div></div></section>
 <aside>
 <p id="status" role="status" aria-live="polite">Your turn. Pick a column.</p>
@@ -74,10 +74,11 @@ footer{grid-column:1/-1;font-size:14px;color:var(--mute)}footer a{color:var(--tr
 <div class="two"><button class="b" id="undo">Undo</button><button class="b" id="hint">Hint</button></div>
 <button class="b go" id="new">New game</button>
 <label><input type="checkbox" id="sound" checked> Sound</label>
+<label><input type="checkbox" id="music" checked> Music</label>
 <div><h2>How the AI thought</h2><dl><dt>Looked ahead</dt><dd id="s-d">–</dd><dt>Positions checked</dt><dd id="s-n">–</dd><dt>Thinking time</dt><dd id="s-t">–</dd><dt>Position score</dt><dd id="s-s">–</dd></dl></div>
 <div class="tally"><span><i class="who" style="background:var(--you)"></i><span id="n1">You</span> <b id="w1">0</b></span><span><i class="who" style="background:var(--ai)"></i><span id="n2">AI</span> <b id="w2">0</b></span><span>Draws <b id="w0">0</b></span></div>
 </aside>
-<footer>Browser version of my Python project: alpha-beta search, a window-based heuristic and centre-first move ordering. Keys 1 to 7 also drop a disc. <a href="https://github.com/novabyte182-ops/Ai-game-connect-4-for-semester-project">Source code on GitHub</a></footer>
+<footer>Browser version of my Python project: alpha-beta search, a window-based heuristic and centre-first move ordering. Keys 1 to 7 also drop a disc. <a href="https://github.com/f2024376235-lab/ai-semester-project">Source code on GitHub</a></footer>
 </main>
 <script>
 const R=6,C=7,WIN=1e4,ORDER=[3,2,4,1,5,0,6],DEPTH={easy:2,medium:4,hard:6};
@@ -122,6 +123,14 @@ $("hint").onclick=()=>{const m=bestMove(board,6,turn);el.children[m.col].classLi
 function mode(t){two=t;$("m-ai").setAttribute("aria-pressed",!t);$("m-two").setAttribute("aria-pressed",t);$("n1").textContent=t?"Yellow":"You";$("n2").textContent=t?"Teal":"AI";tally={0:0,1:0,2:0};for(const k of[0,1,2])$("w"+k).textContent=0;reset()}
 $("m-ai").onclick=()=>mode(false);$("m-two").onclick=()=>mode(true);
 $("new").onclick=reset;addEventListener("keydown",e=>{if(/^[1-7]$/.test(e.key))play(+e.key-1)});reset()}
+</script>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<script>
+(()=>{const m=document.getElementById("bgm"),box=document.getElementById("music");m.volume=.25;
+const sync=()=>{if(box.checked&&!document.hidden)m.play().catch(()=>{});else m.pause()};
+box.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
+for(const e of["click","keydown"])document.addEventListener(e,()=>{if(m.paused)sync()});
+sync();})();
 </script>
 </body>
 </html>
